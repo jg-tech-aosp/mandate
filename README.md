@@ -1,7 +1,7 @@
 # Mandate · Europe
-Buildless HTML/CSS/Canvas strategy sandbox. Serve `dist/` over HTTP; no build or external JavaScript dependencies required. The game has 50 selectable states, three scenario modes, monthly economy and elections, diplomacy, coalition defence, gradual territorial campaigns, and local browser saves.
+Buildless HTML/CSS/Canvas strategy sandbox. Serve `dist/` over HTTP; no build or external JavaScript dependencies required. The game has 50 selectable states, three scenario modes, monthly economy and elections, diplomacy, coalition defence, gradual territorial campaigns, and local browser saves. Campaigns can be exported to a file and imported on another browser or PC.
 
-Country geometry: datasets/geo-countries, Natural Earth, public domain. Settlement data: GeoNames cities500, CC BY 4.0. Attribution and scenario limitations are available in-game. Data preparation is reproducible with `prepare.py`, Shapely, the geo-countries countries.geojson download saved as countries-source.geojson and the GeoNames cities500.zip download saved as cities.zip.
+Country geometry: datasets/geo-countries, Natural Earth, public domain. Settlement data: GeoNames cities500, CC BY 4.0. Attribution and scenario limitations are available in-game. Data preparation is reproducible with `prepare.py`, Shapely, the geo-countries `countries.geojson` download saved as `countries-source.geojson`, and the GeoNames `cities500.zip` download saved as `cities.zip` in the repository root. The script writes the country atlas and a settlement manifest with a small startup core and 5-degree geographic tiles. `borders-grid.json` remains a separately versioned map-boundary cache.
 
 Run logic checks with `node verify.cjs`. All country economy/force statistics are illustrative game values. The 2026 control mode uses the 18 November 2026 DeepStateMap reported-control polygon via [cyterat/deepstate-map-data](https://github.com/cyterat/deepstate-map-data/blob/main/data/deepstatemap_data_20261118.geojson). The upstream geometry is preserved; coastal hexes use the majority of sample points that fall inside Ukraine's legal boundary. It begins in October 2026 with an active Russia–Ukraine war. A shared control mesh starts from the dated occupation polygon; both sides can gain or recapture adjacent hex sectors each month. The starting occupation and all subsequent changes use the same fine combat hex grid. Strength, readiness, posture, aid, and local variation determine simulated movement. Ceasefires preserve current control; reloading never resets a running front. This is a game simulation, not a forecast. This is a dated snapshot, not live battlefield data. Occupation data is separately distributed under GPL-3.0; see dist/CONTROL-LICENSE.txt and dist/occupation.json for provenance. National election systems and alliance procedures are simplified.
 
@@ -11,7 +11,18 @@ Run logic checks with `node verify.cjs`. All country economy/force statistics ar
 python3 -m http.server 8000 --directory dist
 ```
 
-Open http://localhost:8000. Settlement data is split into JSON parts listed in `dist/places.json`; all parts are required. The repository’s existing AGPL-3.0 LICENSE is preserved. Third-party data retains its documented licenses.
+Open http://localhost:8000. The campaign starts after core country and settlement data load. Additional settlement labels stream from geographic tiles as you zoom into the map. The repository’s existing AGPL-3.0 LICENSE is preserved. Third-party data retains its documented licenses.
+
+## Regenerate country and settlement data
+
+Place `countries-source.geojson` and `cities.zip` in the repository root, then run:
+
+```sh
+python3 -m pip install shapely
+python3 prepare.py
+```
+
+`prepare.py` writes files relative to its own location, creates a small startup settlement core, and partitions remaining towns into 5-degree map tiles. It also writes a `parts` list in `dist/places.json` so the headless verifier can still load the complete dataset. The current `dist/borders-grid.json` boundary cache is maintained separately.
 
 ## Autonomous governments
 
@@ -19,7 +30,7 @@ Open http://localhost:8000. Settlement data is split into JSON parts listed in `
 
 Political power is earned monthly from approval: 1 point at 60–79%, 2 at 80–89%, and 3 at 90% or more. Points reset at each actual election, including elections delayed by a longer term. AI governments use the same system. Severity sets the cost at 20 points per level and scales approval and legitimacy changes. The Cabinet offers shorter or longer election intervals, three media-consolidation levels, and Supreme Rule. Media control slightly improves monthly approval, softens negative event impacts, and boosts the modeled election score; Supreme Rule also boosts the election score. Reversals cost the same points and invert the original approval and legitimacy changes.
 
-In the 2026 control scenario, the Ukraine front runs even if the player chooses another country. Russia and Ukraine can select their posture in Forces. Save files from the previous static scenario are migrated; existing Russian gains from old Ukrainian campaigns are folded into control. Legacy paired invasions are consolidated by the warfare-v3 migration described below. Countries and economic statistics remain simplified.
+In the 2026 control scenario, the Ukraine front runs even if the player chooses another country. Russia and Ukraine can select their posture in Forces. Save files from the previous static scenario are migrated; existing Russian gains from old Ukrainian campaigns are folded into control. Legacy paired invasions are consolidated by the warfare-v3 migration described below. Countries and economic statistics remain simplified. Use **Files** in the header to export a campaign or import a previously exported JSON save.
 
 ## Shared fronts and morale (warfare v3)
 
@@ -54,3 +65,7 @@ Forces conflict cards display both sides’ current territorial gains/losses as 
 Treaty cessions now update sovereign country fills, border outlines, selection highlights and map picking. Obsolete shared-border segments are removed and new hex edges are traced, including ceded enclaves and holes. Occupation clipping retains the fixed geographic grid. Borders rebuild from saved territorial titles on load; earlier treaties do not need to be signed again.
 
 
+
+## Display themes and desktop layout
+
+Open **Appearance** in the header to choose Classic, Light, DesignVI, Metallic, Aero glass, or Minimal. The selected look applies to the interface and political map and is saved in this browser. On desktop screens wider than 1050 pixels, choose **Edit layout** and drag either divider to change the dashboard and map widths. Use **Reset widths** to restore the defaults. Layout editing stays off on mobile.
