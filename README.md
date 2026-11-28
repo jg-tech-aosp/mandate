@@ -65,3 +65,7 @@ Forces conflict cards display both sides’ current territorial gains/losses as 
 Treaty cessions now update sovereign country fills, border outlines, selection highlights and map picking. Obsolete shared-border segments are removed and new hex edges are traced, including ceded enclaves and holes. Occupation clipping retains the fixed geographic grid. Borders rebuild from saved territorial titles on load; earlier treaties do not need to be signed again.
 
 
+
+## Display themes and desktop layout
+
+Open **Appearance** in the header to choose Classic, Light, DesignVI, Metallic, Aero glass, or Minimal. The selected look applies to the interface and political map and is saved in this browser. On desktop screens wider than 1050 pixels, choose **Edit layout** and drag either divider to change the dashboard and map widths. Use **Reset widths** to restore the defaults. Layout editing stays off on mobile.
